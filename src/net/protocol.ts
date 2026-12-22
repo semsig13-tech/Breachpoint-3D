@@ -65,7 +65,8 @@ export type PeerMsg =
   | { k: "ping"; t: number }
   | { k: "pong"; t: number }
   | { k: "end"; result: MatchResult }
-  | { k: "toLobby" };
+  | { k: "toLobby" }
+  | { k: "reject"; reason: "teamsFull" };
 
 /** between a browser and the relay server */
 export type ServerMsg =
