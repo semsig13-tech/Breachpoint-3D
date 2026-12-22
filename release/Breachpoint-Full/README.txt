@@ -40,8 +40,7 @@ HOST MATCH SETTINGS
 NETWORK REQUIREMENTS
   - All players must be on the same reachable network.
   - Allow the server through the OS firewall (TCP port 27015).
-  - If runtime/ is empty, the launcher downloads a portable Node.js binary there on
-    first start. No npm packages or system-wide Node.js installation are required.
+  - The matching Node.js archive is already included in this full edition and is extracted locally on first LAN start; internet is not required.
   - Keep the host computer and server running for the whole match.
   - Stop the server with Ctrl+C in its console.
   - To use another port, edit PORT in the launcher scripts consistently.
