@@ -168,8 +168,8 @@ releaseReadme = releaseReadme.replace(
   "No game dependencies, package installation or first-run internet download are required.\nThis FULL edition includes official portable Node.js archives for Windows x64/ARM64,\nLinux x64/ARM64 and macOS Intel/Apple Silicon. The matching runtime is extracted\nlocally on first LAN start; nothing is installed system-wide."
 );
 releaseReadme = releaseReadme.replace(
-  "The matching Node.js archive is already included in this full edition and is extracted locally on first LAN start; internet is not required.",
-  "The full edition already includes the portable Node.js archive for the current OS.\nIt is extracted locally on first LAN start; internet and system-wide installation are not required."
+  "  - If runtime/ is empty, the launcher downloads a portable Node.js binary there on\\n    first start. No npm packages or system-wide Node.js installation are required.",
+  "  - The matching Node.js archive is already included in this full edition and is extracted locally on first LAN start; internet is not required."
 );
 releaseReadme = releaseReadme.replace(
   "Если runtime/ пуста, при первом запуске переносимый Node.js автоматически\n    загрузится в эту папку. npm-пакеты и системная установка Node.js не нужны.",
