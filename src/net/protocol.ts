@@ -13,6 +13,8 @@ export interface LanSettings {
   roundTime: number;
   bombTime: number;
   botsPerTeam: number;
+  /** maximum number of human players on each team */
+  playersPerTeam: number;
   botLevel: number;
   arsenal: BotArsenal;
 }
