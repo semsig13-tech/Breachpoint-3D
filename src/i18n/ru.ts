@@ -326,6 +326,7 @@ export const ru: Record<MessageKey, string> = {
   "net.err.hostTaken": "У этого сервера уже есть хост.",
   "net.err.hostNotLocal": "Хостом может быть только компьютер, на котором запущен сервер.",
   "net.err.full": "Сервер заполнен.",
+  "net.err.teamsFull": "В обеих командах нет свободных мест. Попробуйте позже.",
   "net.err.hostLeft": "Хост покинул игру.",
   "net.err.closed": "Соединение с сервером потеряно.",
   "net.err.version": "Версии сервера и игры различаются.",
