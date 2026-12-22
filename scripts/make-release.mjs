@@ -40,7 +40,7 @@ const RUNTIMES = [
   { id: "darwin-arm64", pkg: "node-darwin-arm64", version: "18.9.0", bin: "node", dest: "runtime/darwin-arm64/bin/node" },
 ];
 
-const readme = \`BREACHPOINT — PORTABLE RELEASE / ПОРТАТИВНАЯ ВЕРСИЯ
+const readme = `BREACHPOINT — PORTABLE RELEASE / ПОРТАТИВНАЯ ВЕРСИЯ
 =====================================================
 
 ENGLISH
@@ -175,7 +175,7 @@ GITHUB PAGES И ПРОВЕРКА В БРАУЗЕРЕ
   Start-LAN-Linux.sh         Запуск LAN-сервера в Linux
   Start-LAN-Mac.command      Запуск LAN-сервера в macOS
   README.txt                 Эта инструкция
-\`;
+`;
 
 const launcherWin = (port) => [
   "@echo off",
