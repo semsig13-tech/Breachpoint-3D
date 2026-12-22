@@ -6,7 +6,8 @@
 
 - **Демо / Play:** https://semsig13-tech.github.io/Breachpoint-3D/
 - **Репозиторий / Repository:** https://github.com/semsig13-tech/Breachpoint-3D
-- **Портативная версия / Portable build:** [release/Breachpoint](release/Breachpoint)
+- **Портативная версия с загрузкой Node.js при первом запуске / Lightweight portable build:** [release/Breachpoint](release/Breachpoint)
+- **Полная автономная версия с Node.js внутри / Full offline portable build:** [release/Breachpoint-Full](release/Breachpoint-Full)
 
 ---
 
@@ -54,13 +55,20 @@ Open the Pages demo or `release/Breachpoint/index.html` in a modern browser with
 
 The browser demo is suitable for solo and local split-screen play. Use the portable LAN server below for actual LAN multiplayer.
 
-### 2. Портативный запуск без установки / Portable launch (no installation)
+### 2. Выбор переносимой сборки / Choose a portable edition
 
-Каталог `release/Breachpoint` содержит игру, LAN-сервер и скрипты запуска. Если переносимого Node.js ещё нет в `runtime/`, он автоматически загрузится туда при первом запуске LAN-сервера. Устанавливать Node.js или npm-пакеты в систему не требуется; интернет нужен только для этой однократной загрузки.
+| Сборка | Для чего подходит | Интернет при первом LAN-запуске |
+|---|---|---|
+| `release/Breachpoint` | Меньше размер загрузки; если интернет доступен при первом запуске сервера. Node.js автоматически скачивается один раз. | Да, только один раз |
+| `release/Breachpoint-Full` | Полностью автономный запуск, перенос на флешке, закрытая сеть или компьютер без интернета. Все Node.js уже включены. | Нет |
 
-The `release/Breachpoint` folder contains the game, LAN server and launch scripts. If the portable Node.js runtime is not yet in `runtime/`, the launcher downloads it there on first LAN start. No system-wide Node.js or npm package installation is required; internet is needed only for that one-time download.
+Обе сборки не требуют установки Node.js, npm-пакетов или прав администратора. Для большинства пользователей с доступом к интернету подойдёт облегчённая версия. Полную версию выбирайте, если нужно заранее подготовить комплект и запускать LAN-сервер без доступа к интернету.
 
-1. Скачайте репозиторий или архив релиза и распакуйте его.
+The lightweight edition is smaller and downloads Node.js once on first LAN start. The full edition includes all supported runtimes and is intended for offline deployment, USB transfer or networks without internet access.
+
+Choose `release/Breachpoint` for a smaller download with a one-time Node.js download on first LAN start, or `release/Breachpoint-Full` for an offline-ready folder with all supported Node.js runtimes already bundled. Neither edition installs Node.js or npm packages system-wide.
+
+1. Скачайте нужную папку сборки или архив репозитория и распакуйте его.
 2. На компьютере-хосте запустите соответствующий файл:
    - Windows: `Start-LAN-Windows.bat`
    - Linux: `Start-LAN-Linux.sh`
