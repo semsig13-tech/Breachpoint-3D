@@ -104,7 +104,7 @@ CONTROLS
 CONTENTS
   index.html                 Single-file browser game (offline modes)
   server/                    Dependency-free LAN relay and HTTP server
-  runtime/                   Portable Node.js binaries for Windows, Linux, macOS
+  runtime/                   Portable Node.js runtime (downloaded on first LAN start)
   Start-LAN-Windows.bat      Windows LAN launcher
   Start-LAN-Linux.sh         Linux LAN launcher
   Start-LAN-Mac.command      macOS LAN launcher
@@ -172,7 +172,7 @@ GITHUB PAGES И ПРОВЕРКА В БРАУЗЕРЕ
 СОДЕРЖИМОЕ ПАПКИ
   index.html                 Игра в одном HTML-файле (офлайн-режимы)
   server/                    LAN-сервер без внешних npm-зависимостей
-  runtime/                   Переносимый Node.js для Windows, Linux и macOS
+  runtime/                   Переносимый Node.js (загружается при первом запуске LAN)
   Start-LAN-Windows.bat      Запуск LAN-сервера в Windows
   Start-LAN-Linux.sh         Запуск LAN-сервера в Linux
   Start-LAN-Mac.command      Запуск LAN-сервера в macOS
