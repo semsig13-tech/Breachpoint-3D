@@ -59,6 +59,30 @@ PLAY OFFLINE
   - Split-screen co-op: two local players cooperate against bots.
   - Graphics, sound, language, aim sensitivity and key-binding settings.
 
+WHICH EDITION SHOULD YOU USE?
+  - GitHub Pages: quickest way to try the browser game. Good for solo and
+    same-computer modes; it cannot host a LAN room because Pages uses HTTPS.
+  - release/Breachpoint (LIGHT): choose this for a smaller download when the
+    host computer can access the internet once. The launcher obtains the
+    matching portable Node.js runtime on the first LAN start and keeps it in
+    runtime/ for later launches.
+  - release/Breachpoint-Full (FULL): choose this for offline workplaces,
+    isolated networks, USB distribution or computers without internet. It
+    includes compressed official Node.js archives for all six supported
+    desktop platform/architecture combinations. Only the matching archive is
+    unpacked locally when that computer first hosts a LAN room.
+  Both folders contain the same game and LAN features. FULL is larger because
+  it carries runtimes for Windows, Linux and macOS, including architectures
+  you may not use. You do not need to copy both editions to a player computer.
+
+WHAT WORKS WITHOUT A LAN SERVER?
+  Open index.html directly in a modern browser:
+  - Solo vs bots, including the level progression.
+  - Two-player split-screen duel or co-op on the same computer.
+  - Game settings and supported input devices.
+  A LAN server is needed only when players use separate computers. The browser
+  must be opened from the host's local HTTP address for that multiplayer mode.
+
 PLAY A PRIVATE MATCH OVER WI-FI / LAN
   1. On the host computer, run the launcher for your operating system:
        Windows: Start-LAN-Windows.bat
@@ -80,6 +104,20 @@ HOST MATCH SETTINGS
   be selected.
 
 NETWORK REQUIREMENTS
+FIRST LAN START AND PORTABLE NODE.JS
+  - LIGHT: the first time you run a LAN launcher, the computer needs internet
+    access to download its Node.js runtime. The download is stored inside this
+    release folder. Later launches use the saved runtime and do not download it
+    again unless you delete runtime/ or move only part of the folder.
+  - FULL: the required compressed Node.js archive is already in
+    runtime/archives/. The launcher extracts the matching runtime into
+    runtime/ on first use. Internet is not needed for this step.
+  - Neither edition installs Node.js globally, changes system PATH or installs
+    npm packages. Keep the whole release folder together; do not run a launcher
+    from inside an archive without extracting it first.
+  - The first extraction may take a short while. Do not close the console until
+    the server has started and printed its local network address.
+
   - All players must be on the same reachable network.
   - Allow the server through the OS firewall (TCP port 27015).
   - If runtime/ is empty, the launcher downloads a portable Node.js binary there on
@@ -87,6 +125,23 @@ NETWORK REQUIREMENTS
   - Keep the host computer and server running for the whole match.
   - Stop the server with Ctrl+C in its console.
   - To use another port, edit PORT in the launcher scripts consistently.
+
+TROUBLESHOOTING
+  - The browser says the page cannot be reached: check that the server console
+    is still open and that the launcher did not report a runtime/download error.
+  - Other players cannot connect: verify they are on the same LAN, use the
+    host's LAN IPv4 address (not localhost), and allow inbound TCP port 27015
+    in the host firewall. Guest Wi-Fi and some mesh/router settings isolate
+    clients from one another; disable client/AP isolation or use another LAN.
+  - The host can open localhost but other computers cannot: this is usually a
+    firewall, router isolation or wrong-IP issue, not a game account issue.
+  - The team is full: choose the other side or ask the host to increase the
+    human player limit for that team in the lobby.
+  - To stop hosting, press Ctrl+C in the server console. Do not close the
+    browser tab to stop the server.
+  - If a runtime file was deleted or the release folder was partially copied,
+    restore the complete release folder. LIGHT needs internet to download the
+    runtime again; FULL needs its runtime/archives/ folder.
 
 GITHUB PAGES / BROWSER TEST
   The Pages build is useful for browser testing and offline modes. GitHub Pages
@@ -124,6 +179,31 @@ CONTENTS
   - Кооператив на одном компьютере: два игрока против ботов.
   - Настройки графики, звука, языка, чувствительности прицела и клавиш.
 
+КАКУЮ ВЕРСИЮ ВЫБРАТЬ?
+  - GitHub Pages: самый быстрый способ попробовать игру в браузере. Подходит
+    для одиночной игры и режимов на одном компьютере. Создать LAN-комнату
+    непосредственно с Pages нельзя: сайт работает по HTTPS.
+  - release/Breachpoint (LIGHT, облегчённая): выбирайте, если нужен небольшой
+    размер загрузки и у компьютера-хоста будет интернет при первом запуске
+    LAN-сервера. Переносимый Node.js загрузится один раз и останется в runtime/.
+  - release/Breachpoint-Full (FULL, полная): выбирайте для закрытых сетей,
+    автономных компьютеров, переноса на USB-накопителе и случаев, когда
+    интернет на хосте недоступен. В комплекте есть сжатые официальные архивы
+    Node.js для шести комбинаций ОС и архитектуры. При первом запуске LAN
+    распакуется только архив, соответствующий компьютеру.
+  В обеих папках одна и та же игра и одинаковые сетевые функции. FULL больше,
+  потому что содержит Node.js для Windows, Linux и macOS, в том числе для
+  архитектур, которые могут вам не понадобиться. На компьютер обычного игрока
+  не обязательно копировать обе версии.
+
+ЧТО РАБОТАЕТ БЕЗ LAN-СЕРВЕРА?
+  Откройте index.html в современном браузере:
+  - одиночная игра против ботов и прохождение уровней;
+  - дуэль или кооператив для двух игроков за одним компьютером;
+  - настройки игры и поддерживаемые устройства ввода.
+  LAN-сервер нужен только для игры с разных компьютеров. В этом случае
+  браузер необходимо открывать по локальному HTTP-адресу компьютера-хоста.
+
 СОЗДАНИЕ КОМНАТЫ ПО ЛОКАЛЬНОЙ СЕТИ (WI-FI / LAN)
   1. На компьютере-хосте запустите файл для своей ОС:
        Windows: Start-LAN-Windows.bat
@@ -146,6 +226,19 @@ CONTENTS
   выбрать нельзя.
 
 УСЛОВИЯ СЕТЕВОЙ ИГРЫ
+ПЕРВЫЙ ЗАПУСК LAN И ПЕРЕНОСИМЫЙ NODE.JS
+  - LIGHT: при первом запуске LAN-файла компьютеру нужен интернет, чтобы
+    скачать Node.js. Файл сохраняется внутри этой папки релиза. При следующих
+    запусках используется сохранённая копия; повторная загрузка не нужна,
+    пока вы не удалите runtime/ или не перенесёте только часть папки.
+  - FULL: нужный сжатый архив Node.js уже находится в runtime/archives/.
+    При первом запуске он распакуется в runtime/. Интернет для этого не нужен.
+  - Ни одна версия не устанавливает Node.js в систему, не меняет системный
+    PATH и не устанавливает npm-пакеты. Храните всю папку релиза целиком:
+    сначала распакуйте архив релиза, а затем запускайте файл.
+  - Первичная распаковка может занять некоторое время. Не закрывайте консоль,
+    пока сервер не запустится и не покажет локальный сетевой адрес.
+
   - Все игроки должны иметь сетевую доступность до компьютера-хоста.
   - Разрешите серверу работу в брандмауэре (TCP-порт 27015).
   - Если runtime/ пуста, при первом запуске переносимый Node.js автоматически
