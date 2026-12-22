@@ -168,13 +168,15 @@ releaseReadme = releaseReadme.replace(
   "No game dependencies, package installation or first-run internet download are required.\nThis FULL edition includes official portable Node.js archives for Windows x64/ARM64,\nLinux x64/ARM64 and macOS Intel/Apple Silicon. The matching runtime is extracted\nlocally on first LAN start; nothing is installed system-wide."
 );
 releaseReadme = releaseReadme.replace(
-  "If runtime/ is empty, the launcher downloads a portable Node.js binary there on\nfirst start. No npm packages or system-wide Node.js installation are required.",
+  "The matching Node.js archive is already included in this full edition and is extracted locally on first LAN start; internet is not required.",
   "The full edition already includes the portable Node.js archive for the current OS.\nIt is extracted locally on first LAN start; internet and system-wide installation are not required."
 );
 releaseReadme = releaseReadme.replace(
   "Если runtime/ пуста, при первом запуске переносимый Node.js автоматически\n    загрузится в эту папку. npm-пакеты и системная установка Node.js не нужны.",
   "Полная версия уже содержит архив Node.js для нужной платформы. При первом запуске\n    LAN-сервера он распакуется локально; интернет и системная установка не нужны."
 );
+releaseReadme = releaseReadme.replace("runtime/                   Portable Node.js runtime (downloaded on first LAN start)", "runtime/                   Bundled Node.js archives; extracted locally on first LAN start");
+releaseReadme = releaseReadme.replace("runtime/                   Переносимый Node.js (загружается при первом запуске LAN)", "runtime/                   Архивы Node.js уже включены; распаковка при первом запуске LAN");
 releaseReadme += "\n\nFULL OFFLINE EDITION / ПОЛНАЯ АВТОНОМНАЯ ВЕРСИЯ\n";
 releaseReadme += "All six desktop runtime archives are included in runtime/archives/.\n";
 releaseReadme += "Все шесть архивов Node.js для настольных платформ находятся в runtime/archives/.\n";
