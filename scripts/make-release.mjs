@@ -24,20 +24,24 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const release = path.join(root, "release");
-const dir = path.join(release, "Breachpoint");
+const full = process.argv.includes("--full");
 const light = process.argv.includes("--light");
+if (full && light) throw new Error("Choose either --full or --light.");
+const dir = path.join(release, full ? "Breachpoint-Full" : "Breachpoint");
 const cache = path.join(root, "node_modules", ".cache", "breachpoint-runtime");
 
 /** what the launchers download when runtime/ is empty */
-const NODE_VERSION = "v20.20.2";
+const NODE_VERSION = "v24.23.0";
 const NODE_DIST = `https://nodejs.org/dist/${NODE_VERSION}`;
 
 // Apple Silicon has no Node.js 20 package on npm; Node 18 runs the server just the same.
 const RUNTIMES = [
-  { id: "win-x64", pkg: "node-win-x64", version: "20.20.2", bin: "node.exe", dest: "runtime/win-x64/node.exe" },
-  { id: "linux-x64", pkg: "node-linux-x64", version: "20.20.2", bin: "node", dest: "runtime/linux-x64/bin/node" },
-  { id: "darwin-x64", pkg: "node-darwin-x64", version: "20.20.2", bin: "node", dest: "runtime/darwin-x64/bin/node" },
-  { id: "darwin-arm64", pkg: "node-darwin-arm64", version: "18.9.0", bin: "node", dest: "runtime/darwin-arm64/bin/node" },
+  { id: "win-x64", asset: `node-${NODE_VERSION}-win-x64.zip`, prefix: `node-${NODE_VERSION}-win-x64`, format: "zip", dest: "runtime/win-x64/node.exe" },
+  { id: "win-arm64", asset: `node-${NODE_VERSION}-win-arm64.zip`, prefix: `node-${NODE_VERSION}-win-arm64`, format: "zip", dest: "runtime/win-arm64/node.exe" },
+  { id: "linux-x64", asset: `node-${NODE_VERSION}-linux-x64.tar.xz`, prefix: `node-v${NODE_VERSION}-linux-x64`, format: "tar", dest: "runtime/linux-x64/bin/node" },
+  { id: "linux-arm64", asset: `node-${NODE_VERSION}-linux-arm64.tar.xz`, prefix: `node-v${NODE_VERSION}-linux-arm64`, format: "tar", dest: "runtime/linux-arm64/bin/node" },
+  { id: "darwin-x64", asset: `node-${NODE_VERSION}-darwin-x64.tar.gz`, prefix: `node-v${NODE_VERSION}-darwin-x64`, format: "tar", dest: "runtime/darwin-x64/bin/node" },
+  { id: "darwin-arm64", asset: `node-${NODE_VERSION}-darwin-arm64.tar.gz`, prefix: `node-v${NODE_VERSION}-darwin-arm64`, format: "tar", dest: "runtime/darwin-arm64/bin/node" },
 ];
 
 const readme = `BREACHPOINT — PORTABLE RELEASE / ПОРТАТИВНАЯ ВЕРСИЯ
@@ -241,7 +245,8 @@ cd "$(dirname "$0")" || exit 1
 PORT=${port}
 case "$(uname -m)" in
   x86_64|amd64) OS=linux-x64 ;;
-  *) echo "This launcher supports Linux x86_64. Use Node.js 18+ with: node server/breachpoint-server.mjs"; exit 1 ;;
+  aarch64|arm64) OS=linux-arm64 ;;
+  *) echo "Supported Linux architectures: x86_64 and aarch64."; exit 1 ;;
 esac
 NODE=runtime/$OS/bin/node
 ${ensureNode}
@@ -270,19 +275,21 @@ exec "$NODE" server/breachpoint-server.mjs --port "$PORT"
 
 function fetchRuntime(rt) {
   fs.mkdirSync(cache, { recursive: true });
-  const tgz = path.join(cache, `${rt.pkg}-${rt.version}.tgz`);
-  if (!fs.existsSync(tgz)) {
-    const name = execFileSync("npm", ["pack", `${rt.pkg}@${rt.version}`, "--pack-destination", cache, "--silent"], { cwd: cache, encoding: "utf8" }).trim();
-    fs.renameSync(path.join(cache, name), tgz);
+  const archive = path.join(cache, rt.asset);
+  if (!fs.existsSync(archive)) {
+    process.stdout.write("downloading official Node.js archive ... ");
+    execFileSync("curl", ["-fL", "--retry", "3", "-o", archive, `${NODE_DIST}/${rt.asset}`], { stdio: "inherit" });
   }
-  const unpacked = path.join(cache, `${rt.pkg}-${rt.version}`);
-  if (!fs.existsSync(unpacked)) {
-    fs.mkdirSync(unpacked, { recursive: true });
-    execFileSync("tar", ["-xzf", tgz, "-C", unpacked]);
+  let binary;
+  let license;
+  if (rt.format === "zip") {
+    binary = execFileSync("unzip", ["-p", archive, `${rt.prefix}/node.exe`]);
+    license = execFileSync("unzip", ["-p", archive, `${rt.prefix}/LICENSE`]);
+  } else {
+    binary = execFileSync("tar", ["-xOf", archive, `${rt.prefix}/bin/node`]);
+    license = execFileSync("tar", ["-xOf", archive, `${rt.prefix}/LICENSE`]);
   }
-  const bin = path.join(unpacked, "package", "bin", rt.bin);
-  if (!fs.existsSync(bin)) throw new Error(`${rt.pkg}: binary not found at ${bin}`);
-  return { bin, license: path.join(unpacked, "package", "LICENSE") };
+  return { binary, license };
 }
 
 // ───────────────────────────── assemble ─────────────────────────────
@@ -303,18 +310,30 @@ const port = 27015;
 fs.writeFileSync(path.join(dir, "Start-LAN-Windows.bat"), launcherWin(port));
 fs.writeFileSync(path.join(dir, "Start-LAN-Linux.sh"), launcherLinux(port));
 fs.writeFileSync(path.join(dir, "Start-LAN-Mac.command"), launcherMac(port));
-fs.writeFileSync(path.join(dir, "README.txt"), readme);
+const releaseReadme = full
+  ? readme.replace("No game dependencies or package installation are required. The folder contains\nthe game and launchers that download a portable Node.js runtime into runtime/ on\nfirst LAN start. No system-wide installation is performed; internet is needed\nonly for that one-time download.", "No game dependencies, package installation or first-run downloads are required.\nThis FULL edition already includes portable Node.js binaries for Windows x64/ARM64,\nLinux x64/ARM64 and macOS Intel/Apple Silicon in runtime/. No internet is needed\nto start a LAN server.")
+       .replace("If runtime/ is empty, the launcher downloads a portable Node.js binary there on\nfirst start. No npm packages or system-wide Node.js installation are required.", "The matching portable Node.js binary is already included in runtime/. No system-wide\nNode.js installation, npm packages or internet connection are required.")
+       .replace("Если runtime/ пуста, при первом запуске переносимый Node.js автоматически\n    загрузится в эту папку. npm-пакеты и системная установка Node.js не нужны.", "Переносимый Node.js для Windows, Linux и macOS уже находится в runtime/.\n    Интернет, npm-пакеты и системная установка Node.js не требуются.")
+  : readme;
+fs.writeFileSync(path.join(dir, "README.txt"), releaseReadme);
+if (full) {
+  fs.writeFileSync(path.join(dir, "runtime", "PLATFORMS.txt"),
+    "Bundled portable Node.js v24.23.0 (official nodejs.org binaries)\\n" +
+    "Windows x64: runtime/win-x64/node.exe\\nWindows ARM64: runtime/win-arm64/node.exe\\n" +
+    "Linux x64: runtime/linux-x64/bin/node\\nLinux ARM64: runtime/linux-arm64/bin/node\\n" +
+    "macOS Intel x64: runtime/darwin-x64/bin/node\\nmacOS Apple Silicon ARM64: runtime/darwin-arm64/bin/node\\n");
+}
 
 let licenseCopied = false;
 for (const rt of light ? [] : RUNTIMES) {
   process.stdout.write(`runtime ${rt.id} (${rt.pkg}@${rt.version}) ... `);
-  const { bin, license } = fetchRuntime(rt);
+  const { binary, license } = fetchRuntime(rt);
   const dest = path.join(dir, rt.dest);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.copyFileSync(bin, dest);
+  fs.writeFileSync(dest, binary);
   if (!rt.dest.endsWith(".exe")) fs.chmodSync(dest, 0o755);
-  if (!licenseCopied && fs.existsSync(license)) {
-    fs.copyFileSync(license, path.join(dir, "runtime", "NODE-LICENSE.txt"));
+  if (!licenseCopied) {
+    fs.writeFileSync(path.join(dir, "runtime", "NODE-LICENSE.txt"), license);
     licenseCopied = true;
   }
   console.log("ok");
@@ -326,7 +345,7 @@ for (const f of ["Start-LAN-Linux.sh", "Start-LAN-Mac.command"]) fs.chmodSync(pa
 if (light) {
   console.log("release/Breachpoint/ written without Node.js binaries: the launchers download them on the first start.");
 } else {
-  const zipPath = path.join(release, "Breachpoint.zip");
+  const zipPath = path.join(release, full ? "Breachpoint-Full.zip" : "Breachpoint.zip");
   execFileSync("zip", ["-r", "-q", "-9", zipPath, "Breachpoint"], { cwd: release, stdio: "inherit" });
   const mb = (p) => (fs.statSync(p).size / 1048576).toFixed(1);
   console.log(`\nrelease/Breachpoint/        folder (${mb(zipPath)} MB zipped)`);
