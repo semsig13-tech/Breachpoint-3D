@@ -3,7 +3,7 @@ import type { InputMsg, Snapshot } from "@/game/netstate";
 import type { MapId } from "@/game/mapkit";
 import type { BotArsenal, Loadout, MatchResult, Team } from "@/game/types";
 
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 export const DEFAULT_PORT = 27015;
 
 export interface LanSettings {
