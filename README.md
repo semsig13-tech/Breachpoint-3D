@@ -56,9 +56,9 @@ The browser demo is suitable for solo and local split-screen play. Use the porta
 
 ### 2. Портативный запуск без установки / Portable launch (no installation)
 
-Каталог `release/Breachpoint` содержит игру, LAN-сервер, переносимый Node.js runtime и скрипты запуска. Устанавливать Node.js или npm-пакеты в систему не требуется.
+Каталог `release/Breachpoint` содержит игру, LAN-сервер и скрипты запуска. Если переносимого Node.js ещё нет в `runtime/`, он автоматически загрузится туда при первом запуске LAN-сервера. Устанавливать Node.js или npm-пакеты в систему не требуется; интернет нужен только для этой однократной загрузки.
 
-The `release/Breachpoint` folder contains the game, LAN server, portable Node.js runtime and launch scripts. No system-wide Node.js or npm package installation is required.
+The `release/Breachpoint` folder contains the game, LAN server and launch scripts. If the portable Node.js runtime is not yet in `runtime/`, the launcher downloads it there on first LAN start. No system-wide Node.js or npm package installation is required; internet is needed only for that one-time download.
 
 1. Скачайте репозиторий или архив релиза и распакуйте его.
 2. На компьютере-хосте запустите соответствующий файл:
