@@ -1,4 +1,4 @@
-import { TEAM_COLOR, teamKey, otherTeam, type BotArsenal, type Team } from "@/game/types";
+import { TEAM_COLOR, teamKey, type BotArsenal, type Team } from "@/game/types";
 import { getMap, MAP_IDS } from "@/game/map";
 import { levelTitle, t } from "@/i18n";
 import type { NetSession, SessionState } from "@/net/session";
@@ -29,8 +29,11 @@ export function Lobby({ session, state, onStart, onLeave }: { session: NetSessio
         </header>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {(["attackers", "defenders"] as Team[]).map((team) => (
-            <Panel key={team} title={`${t(teamKey(team))} · ${state.players.filter((p) => p.team === team).length}${s.botsPerTeam ? ` + ${s.botsPerTeam} ${t("bot")}` : ""}`}>
+          {(["attackers", "defenders"] as Team[]).map((team) => {
+            const count = state.players.filter((p) => p.team === team).length;
+            const free = Math.max(0, s.playersPerTeam - count);
+            return (
+            <Panel key={team} title={`${t(teamKey(team))} · ${count}/${s.playersPerTeam}${s.botsPerTeam ? ` + ${s.botsPerTeam} ${t("bot")}` : ""}`}>
               <ul className="space-y-1">
                 {state.players
                   .filter((p) => p.team === team)
@@ -43,8 +46,17 @@ export function Lobby({ session, state, onStart, onLeave }: { session: NetSessio
                     </li>
                   ))}
               </ul>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+                <span className={cn("text-xs font-bold uppercase tracking-wider", free ? "text-emerald-300" : "text-rose-300")}>
+                  {t("net.freeSlots", { n: free })}
+                </span>
+                <Button disabled={!me || me.team === team || free === 0} onClick={() => session.setProfile({ team })}>
+                  {me?.team === team ? t("net.selectedTeam") : t("net.chooseTeam")}
+                </Button>
+              </div>
             </Panel>
-          ))}
+            );
+          })}
         </div>
 
         <Panel title={t("net.settings")}>
@@ -64,6 +76,7 @@ export function Lobby({ session, state, onStart, onLeave }: { session: NetSessio
               <Segmented disabled={!host} value={s.roundsToWin} onChange={(v) => session.updateSettings({ roundsToWin: v })} options={[3, 5, 8, 13].map((n) => ({ value: n, label: n }))} />
             </div>
             <Slider disabled={!host} label={t("menu.botsPerTeam")} value={s.botsPerTeam} min={0} max={8} onChange={(v) => session.updateSettings({ botsPerTeam: v })} />
+            <Slider disabled={!host} label={t("net.playersPerTeam")} value={s.playersPerTeam} min={Math.max(1, ...(["attackers", "defenders"] as Team[]).map((team) => state.players.filter((p) => p.team === team).length))} max={8} onChange={(v) => session.updateSettings({ playersPerTeam: v })} />
             <MatchTimers disabled={!host} value={s} onChange={(patch) => session.updateSettings(patch)} />
             <Slider
               disabled={!host}
@@ -86,9 +99,6 @@ export function Lobby({ session, state, onStart, onLeave }: { session: NetSessio
           <Button variant="danger" onClick={onLeave}>
             {t("net.leave")}
           </Button>
-          {me && (
-            <Button onClick={() => session.setProfile({ team: otherTeam(me.team) })}>⇄ {t("net.switchTeam")}</Button>
-          )}
           {host && (
             <Button variant="primary" className="px-8 text-xl" onClick={onStart}>
               {t("net.start")} ▸

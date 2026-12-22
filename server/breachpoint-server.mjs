@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const DEFAULT_IP = "0.0.0.0";
 const DEFAULT_PORT = 27015;
 const EMBEDDED_GAME = null;
-const PROTOCOL = 2;
+const PROTOCOL = 3;
 const MAX_MESSAGE = 1 << 20;
 const GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 

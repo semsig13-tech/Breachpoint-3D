@@ -40,94 +40,143 @@ const RUNTIMES = [
   { id: "darwin-arm64", pkg: "node-darwin-arm64", version: "18.9.0", bin: "node", dest: "runtime/darwin-arm64/bin/node" },
 ];
 
-const readme = `BREACHPOINT — one-folder release
-=================================
+const readme = `BREACHPOINT — PORTABLE RELEASE / ПОРТАТИВНАЯ ВЕРСИЯ
+=====================================================
 
-Nothing has to be installed.
+ENGLISH
+-------
 
-PLAY OFFLINE (solo vs bots, split-screen duel, co-op)
-  Double-click index.html. It opens in your browser.
+No game dependencies or package installation are required. The folder contains
+the game and launchers that download a portable Node.js runtime into runtime/ on
+first LAN start. No system-wide installation is performed; internet is needed
+only for that one-time download.
 
-PLAY OVER THE LOCAL NETWORK (Wi-Fi / LAN, PvP)
-  Only one computer runs the server; the others just open a web address.
+PLAY OFFLINE
+  Open index.html in a modern browser. No server or internet connection is
+  required. Available modes:
+  - Solo vs bots: campaign with increasingly difficult levels.
+  - Split-screen duel: two local players on one computer, on opposite teams.
+  - Split-screen co-op: two local players cooperate against bots.
+  - Graphics, sound, language, aim sensitivity and key-binding settings.
 
-  Host computer:
-    Windows: double-click Start-LAN-Windows.bat
-    Linux:   sh Start-LAN-Linux.sh
-    macOS:   double-click Start-LAN-Mac.command (first start: right-click > Open).
-             If macOS refuses, open Terminal, type "bash " with a space, drag the
-             file into the window and press Enter.
-    The server needs Node.js. If the runtime folder does not contain it yet, the
-    first start downloads a portable copy (45-70 MB) from nodejs.org into this
-    folder. The internet is needed only for that; nothing is installed.
-    A console window stays open while the server runs. The browser opens
-    http://localhost:27015 by itself. In the game choose
-    Local Network > Host > Connect as host > Start match.
+PLAY A PRIVATE MATCH OVER WI-FI / LAN
+  1. On the host computer, run the launcher for your operating system:
+       Windows: Start-LAN-Windows.bat
+       Linux:   Start-LAN-Linux.sh
+       macOS:   Start-LAN-Mac.command
+  2. Keep the server console open. Your browser opens http://localhost:27015.
+  3. Choose Local Network > Host > Connect as host.
+  4. Other players on the same network open the address shown in the server
+     console, for example http://192.168.1.10:27015.
+  5. They choose Local Network > Connect and enter the host address and port.
+  6. In the lobby, everyone chooses Attackers or Defenders. The lobby shows
+     occupied and free human slots for each team.
+  7. The host configures the match and presses Start match.
 
-  Other computers on the same network:
-    open  http://<IP-of-the-host>:27015  in a browser,
-    then  Local Network > Connect.
-    The host's IP is shown in the server window ("Friends: http://...").
+HOST MATCH SETTINGS
+  The host can configure the map, rounds to win, round duration, bomb fuse,
+  bots per team, maximum human players per team, bot difficulty and bot arsenal.
+  Settings are synchronized to all players in the lobby. A full team cannot
+  be selected.
 
-  Firewall: allow the program when Windows or macOS asks, otherwise friends
-  cannot connect. Use Ctrl+C in the server window to stop the server.
+NETWORK REQUIREMENTS
+  - All players must be on the same reachable network.
+  - Allow the server through the OS firewall (TCP port 27015).
+  - If runtime/ is empty, the launcher downloads a portable Node.js binary there on
+    first start. No npm packages or system-wide Node.js installation are required.
+  - Keep the host computer and server running for the whole match.
+  - Stop the server with Ctrl+C in its console.
+  - To use another port, edit PORT in the launcher scripts consistently.
 
-  Other port: edit PORT in the launcher file.
+GITHUB PAGES / BROWSER TEST
+  The Pages build is useful for browser testing and offline modes. GitHub Pages
+  uses HTTPS; browsers block the game's ws:// LAN connection from an HTTPS page.
+  For an actual LAN room, open the HTTP address served by the host's local server.
 
 CONTROLS
   WASD move, mouse aim, LMB fire, RMB scope, R reload, Ctrl or C crouch,
   Space jump, hold E plant/defuse, F pick up, 1/2/3 weapons, Q last weapon,
-  mouse wheel: next weapon or grenade,
-  B shop (1-7 weapons, 8 flashbang, 9 smoke, 0 frag, - incendiary),
-  hold Tab rating table, Esc pause.
-  Grenades: 4 frag, 5 flashbang, 6 smoke, 7 incendiary (or the wheel) take it into
-  the hand, LMB throws. G throws the selected grenade without switching to it.
-  Keys can be changed on the "Key bindings" tab; the shop digits are fixed.
-
-MATCH TIMERS
-  Round time (0:30-5:00) and bomb timer (10-90 s) are set in the menu, panel
-  "Match", and for network games by the host in the lobby.
+  mouse wheel: weapon or grenade, B shop, hold Tab scoreboard, Esc pause.
+  Grenades: 4 frag, 5 flashbang, 6 smoke, 7 incendiary; LMB throws.
+  G throws the selected grenade. Key bindings can be changed in Settings.
+  Touch controls and gamepad input are supported.
 
 CONTENTS
-  index.html            the game (single file, works without a server)
-  server/               LAN server (breachpoint-server.mjs)
-  runtime/              portable Node.js (may appear after the first LAN start)
+  index.html                 Single-file browser game (offline modes)
+  server/                    Dependency-free LAN relay and HTTP server
+  runtime/                   Portable Node.js binaries for Windows, Linux, macOS
+  Start-LAN-Windows.bat      Windows LAN launcher
+  Start-LAN-Linux.sh         Linux LAN launcher
+  Start-LAN-Mac.command      macOS LAN launcher
+  README.txt                 This guide
 
------------------------------------------------------------
-КРАТКО ПО-РУССКИ
------------------------------------------------------------
-Установка не нужна.
+РУССКИЙ
+-------
 
-ОФЛАЙН: дважды щёлкните index.html — откроется игра в браузере.
+Установка игры и npm-пакетов не требуется. В папке находится игра и переносимая
+среда Node.js для создания сетевой комнаты.
 
-ПО ЛОКАЛЬНОЙ СЕТИ (Wi-Fi / LAN):
-  На компьютере-хосте запустите сервер:
-    Windows: Start-LAN-Windows.bat (двойной щелчок)
-    Linux:   sh Start-LAN-Linux.sh
-    macOS:   Start-LAN-Mac.command (при первом запуске: правый клик > «Открыть»).
-             Если macOS не открывает файл: в Терминале наберите "bash " с пробелом,
-             перетащите файл в окно и нажмите Enter.
-  Серверу нужен Node.js. Если в папке runtime его ещё нет, при первом запуске
-  переносимая копия (45–70 МБ) сама скачается с nodejs.org в эту же папку.
-  Интернет нужен только для этого, в систему ничего не устанавливается.
-  Откроется браузер с игрой (адрес http://localhost:27015).
-  В игре: «Локальная сеть» > «Создать» > «Подключиться как хост» > «Начать матч».
-  Остальные компьютеры в той же сети открывают http://<IP-хоста>:27015
-  и выбирают «Локальная сеть» > «Подключиться». IP хоста написан в окне сервера.
-  Разрешите программе доступ в брандмауэре, иначе к хосту не подключиться.
-  Остановка сервера — Ctrl+C в окне сервера.
+ОФЛАЙН-ЗАПУСК
+  Откройте index.html в современном браузере. Сервер и интернет не нужны.
+  Доступны режимы:
+  - Одиночная игра против ботов с прохождением уровней.
+  - Дуэль на одном компьютере: два игрока на одной клавиатуре, разные команды.
+  - Кооператив на одном компьютере: два игрока против ботов.
+  - Настройки графики, звука, языка, чувствительности прицела и клавиш.
 
-ГРАНАТЫ
-  Купить: магазин (B), затем 8 — световая, 9 — дымовая, 0 — осколочная,
-  «-» — зажигательная.
-  Взять в руку: 4 — осколочная, 5 — световая, 6 — дымовая, 7 — зажигательная,
-  либо колесом мыши. Бросок — левая кнопка мыши.
-  G — быстрый бросок выбранной гранаты, не убирая оружие.
-  Клавиши выбора меняются на вкладке «Привязка клавиш», клавиши магазина — нет.
+СОЗДАНИЕ КОМНАТЫ ПО ЛОКАЛЬНОЙ СЕТИ (WI-FI / LAN)
+  1. На компьютере-хосте запустите файл для своей ОС:
+       Windows: Start-LAN-Windows.bat
+       Linux:   Start-LAN-Linux.sh
+       macOS:   Start-LAN-Mac.command
+  2. Не закрывайте окно сервера. В браузере откроется http://localhost:27015.
+  3. В игре выберите «Локальная сеть» → «Создать» → «Подключиться как хост».
+  4. Остальные игроки в той же сети открывают адрес из окна сервера,
+     например http://192.168.1.10:27015.
+  5. Они выбирают «Локальная сеть» → «Подключиться» и вводят адрес и порт хоста.
+  6. В лобби каждый выбирает сторону: «Атакующие» или «Защитники».
+     Для каждой команды отображается количество занятых и свободных мест.
+  7. Хост настраивает матч и нажимает «Начать матч».
 
-ТАЙМЕРЫ
-  Длительность раунда (0:30–5:00) и время до взрыва бомбы (10–90 с) задаются
-  в меню на панели «Матч», а в игре по сети — хостом в лобби.
+НАСТРОЙКИ ХОСТА
+  Хост выбирает карту, количество раундов до победы, длительность раунда,
+  время до взрыва бомбы, количество ботов в каждой команде, максимальное число
+  игроков-людей в команде, сложность ботов и их вооружение.
+  Настройки синхронизируются со всеми участниками лобби. Заполненную команду
+  выбрать нельзя.
+
+УСЛОВИЯ СЕТЕВОЙ ИГРЫ
+  - Все игроки должны иметь сетевую доступность до компьютера-хоста.
+  - Разрешите серверу работу в брандмауэре (TCP-порт 27015).
+  - Если runtime/ пуста, при первом запуске переносимый Node.js автоматически
+    загрузится в эту папку. npm-пакеты и системная установка Node.js не нужны.
+  - Компьютер-хост и окно сервера должны оставаться включёнными до конца матча.
+  - Для остановки сервера нажмите Ctrl+C в его окне.
+  - Для смены порта измените PORT в файлах запуска согласованно.
+
+GITHUB PAGES И ПРОВЕРКА В БРАУЗЕРЕ
+  Версия на GitHub Pages подходит для проверки игры в браузере и офлайн-режимов.
+  GitHub Pages работает по HTTPS, а браузеры блокируют LAN-подключение ws://
+  с HTTPS-страницы. Для настоящей сетевой комнаты открывайте HTTP-адрес,
+  который раздаёт локальный сервер Breachpoint на компьютере-хосте.
+
+УПРАВЛЕНИЕ
+  WASD — движение, мышь — прицеливание, ЛКМ — огонь, ПКМ — оптика, R — перезарядка,
+  Ctrl или C — присесть, Space — прыжок, удерживать E — заложить/обезвредить,
+  F — подобрать, 1/2/3 — оружие, Q — предыдущее оружие, колесо мыши — смена оружия
+  или гранаты, B — магазин, удерживать Tab — таблица счёта, Esc — пауза.
+  Гранаты: 4 — осколочная, 5 — световая, 6 — дымовая, 7 — зажигательная; ЛКМ — бросок.
+  G — быстрый бросок выбранной гранаты. Клавиши настраиваются в меню.
+  Поддерживаются сенсорное управление и геймпады.
+
+СОДЕРЖИМОЕ ПАПКИ
+  index.html                 Игра в одном HTML-файле (офлайн-режимы)
+  server/                    LAN-сервер без внешних npm-зависимостей
+  runtime/                   Переносимый Node.js для Windows, Linux и macOS
+  Start-LAN-Windows.bat      Запуск LAN-сервера в Windows
+  Start-LAN-Linux.sh         Запуск LAN-сервера в Linux
+  Start-LAN-Mac.command      Запуск LAN-сервера в macOS
+  README.txt                 Эта инструкция
 `;
 
 const launcherWin = (port) => [
@@ -243,7 +292,9 @@ if (!fs.existsSync(page)) {
   console.error("dist/index.html is missing. Run `npm run build` first.");
   process.exit(1);
 }
-fs.rmSync(release, { recursive: true, force: true });
+fs.mkdirSync(release, { recursive: true });
+fs.rmSync(dir, { recursive: true, force: true });
+fs.rmSync(path.join(release, "Breachpoint.zip"), { force: true });
 fs.mkdirSync(path.join(dir, "server"), { recursive: true });
 fs.copyFileSync(page, path.join(dir, "index.html"));
 fs.copyFileSync(path.join(root, "server", "breachpoint-server.mjs"), path.join(dir, "server", "breachpoint-server.mjs"));

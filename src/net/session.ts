@@ -34,7 +34,7 @@ const ERRORS: Record<string, MessageKey> = {
 };
 
 export const DEFAULT_LAN_SETTINGS: LanSettings = {
-  mapId: "dust", roundsToWin: 5, roundTime: ROUND_TIME.def, bombTime: BOMB_TIME.def, botsPerTeam: 0, botLevel: 4, arsenal: "mixed",
+  mapId: "dust", roundsToWin: 5, roundTime: ROUND_TIME.def, bombTime: BOMB_TIME.def, botsPerTeam: 0, playersPerTeam: 8, botLevel: 4, arsenal: "mixed",
 };
 
 function cleanProfile(p: PlayerProfile, fallback: string): PlayerProfile {
@@ -108,6 +108,10 @@ export class NetSession {
         break;
       case "join":
         if (!host) break;
+        if (this.profiles.size >= this.state.settings.playersPerTeam * 2) {
+          this.sendTo(m.id, { k: "reject", reason: "teamsFull" });
+          break;
+        }
         this.profiles.set(m.id, { name: t("name.player", { n: m.id + 1 }), team: this.smallerTeam(), loadout: { primary: "kestrel", secondary: "p9" } });
         this.pushLobby();
         break;
@@ -185,7 +189,8 @@ export class NetSession {
   private smallerTeam(): Team {
     const all = [...this.profiles.values()];
     const atk = all.filter((p) => p.team === "attackers").length;
-    return atk <= all.length - atk ? "attackers" : "defenders";
+    const def = all.length - atk;
+    return atk <= def ? "attackers" : "defenders";
   }
 
   private pushLobby() {
@@ -202,7 +207,15 @@ export class NetSession {
   }
 
   updateSettings(patch: Partial<LanSettings>) {
-    this.set({ settings: { ...this.state.settings, ...patch } });
+    if (this.state.role !== "host" || this.state.status !== "lobby") return;
+    const occupied = Math.max(
+      [...this.profiles.values()].filter((p) => p.team === "attackers").length,
+      [...this.profiles.values()].filter((p) => p.team === "defenders").length,
+    );
+    const settings = { ...this.state.settings, ...patch };
+    settings.playersPerTeam = Math.max(occupied, Math.min(8, Math.round(Number(settings.playersPerTeam) || occupied || 1)));
+    settings.botsPerTeam = Math.max(0, Math.min(8, Math.round(Number(settings.botsPerTeam) || 0)));
+    this.set({ settings });
     this.pushLobby();
   }
 
@@ -238,6 +251,11 @@ export class NetSession {
     switch (d.k) {
       case "profile": {
         const profile = cleanProfile(d.profile, t("name.player", { n: peer + 1 }));
+        const previous = this.profiles.get(peer);
+        if (previous && profile.team !== previous.team) {
+          const occupied = [...this.profiles].filter(([id, p]) => id !== peer && p.team === profile.team).length;
+          if (occupied >= this.state.settings.playersPerTeam) profile.team = previous.team;
+        }
         const taken = [...this.profiles].some(([id, p]) => id !== peer && p.name === profile.name);
         if (taken) profile.name = `${profile.name.slice(0, 13)} (${peer + 1})`;
         this.profiles.set(peer, profile);
@@ -301,6 +319,9 @@ export class NetSession {
       case "toLobby":
         this.game.startDemo();
         this.set({ status: "lobby", result: null });
+        break;
+      case "reject":
+        this.fail("net.err.teamsFull");
         break;
     }
   }

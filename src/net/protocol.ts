@@ -3,7 +3,7 @@ import type { InputMsg, Snapshot } from "@/game/netstate";
 import type { MapId } from "@/game/mapkit";
 import type { BotArsenal, Loadout, MatchResult, Team } from "@/game/types";
 
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 export const DEFAULT_PORT = 27015;
 
 export interface LanSettings {
@@ -13,6 +13,8 @@ export interface LanSettings {
   roundTime: number;
   bombTime: number;
   botsPerTeam: number;
+  /** maximum number of human players on each team */
+  playersPerTeam: number;
   botLevel: number;
   arsenal: BotArsenal;
 }
@@ -63,7 +65,8 @@ export type PeerMsg =
   | { k: "ping"; t: number }
   | { k: "pong"; t: number }
   | { k: "end"; result: MatchResult }
-  | { k: "toLobby" };
+  | { k: "toLobby" }
+  | { k: "reject"; reason: "teamsFull" };
 
 /** between a browser and the relay server */
 export type ServerMsg =
