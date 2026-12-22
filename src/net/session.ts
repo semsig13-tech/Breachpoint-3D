@@ -108,6 +108,10 @@ export class NetSession {
         break;
       case "join":
         if (!host) break;
+        if (this.profiles.size >= this.state.settings.playersPerTeam * 2) {
+          this.sendTo(m.id, { k: "reject", reason: "teamsFull" });
+          break;
+        }
         this.profiles.set(m.id, { name: t("name.player", { n: m.id + 1 }), team: this.smallerTeam(), loadout: { primary: "kestrel", secondary: "p9" } });
         this.pushLobby();
         break;
@@ -315,6 +319,9 @@ export class NetSession {
       case "toLobby":
         this.game.startDemo();
         this.set({ status: "lobby", result: null });
+        break;
+      case "reject":
+        this.fail("net.err.teamsFull");
         break;
     }
   }
