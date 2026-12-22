@@ -40,7 +40,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Validate server and release scripts
-        run: node --check server/breachpoint-server.mjs && node --check scripts/make-release.mjs
+        run: node --check server/breachpoint-server.mjs && node --check scripts/make-release.mjs && node --check scripts/make-portable-releases.mjs
 
       - name: Build browser game
         run: npm run build
@@ -48,7 +48,7 @@ jobs:
       - name: Build lightweight and full portable releases
         run: |
           node scripts/make-release.mjs --light
-          node scripts/make-release.mjs --full
+          node scripts/make-portable-releases.mjs
 
       - name: Commit refreshed release folder
         run: |
