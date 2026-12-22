@@ -45,14 +45,16 @@ jobs:
       - name: Build browser game
         run: npm run build
 
-      - name: Build portable release
-        run: node scripts/make-release.mjs --light
+      - name: Build lightweight and full portable releases
+        run: |
+          node scripts/make-release.mjs --light
+          node scripts/make-release.mjs --full
 
       - name: Commit refreshed release folder
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release/Breachpoint
+          git add release/Breachpoint release/Breachpoint-Full
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh portable release"
             git pull --rebase origin "$GITHUB_REF_NAME"
