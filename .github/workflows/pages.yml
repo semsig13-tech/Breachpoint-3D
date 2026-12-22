@@ -40,19 +40,21 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Validate server and release scripts
-        run: node --check server/breachpoint-server.mjs && node --check scripts/make-release.mjs
+        run: node --check server/breachpoint-server.mjs && node --check scripts/make-release.mjs && node --check scripts/make-portable-releases.mjs
 
       - name: Build browser game
         run: npm run build
 
-      - name: Build portable release
-        run: node scripts/make-release.mjs --light
+      - name: Build lightweight and full portable releases
+        run: |
+          node scripts/make-release.mjs --light
+          node scripts/make-portable-releases.mjs
 
       - name: Commit refreshed release folder
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release/Breachpoint
+          git add release/Breachpoint release/Breachpoint-Full
           if ! git diff --cached --quiet; then
             git commit -m "chore: refresh portable release"
             git pull --rebase origin "$GITHUB_REF_NAME"

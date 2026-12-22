@@ -1,0 +1,9 @@
+Bundled official Node.js v24.23.0 archives from nodejs.org.
+Archives are extracted automatically when the LAN launcher is first run.
+
+Windows x64: runtime/archives/node-v24.23.0-win-x64.zip
+Windows ARM64: runtime/archives/node-v24.23.0-win-arm64.zip
+Linux x64: runtime/archives/node-v24.23.0-linux-x64.tar.xz
+Linux ARM64: runtime/archives/node-v24.23.0-linux-arm64.tar.xz
+macOS Intel x64: runtime/archives/node-v24.23.0-darwin-x64.tar.gz
+macOS Apple Silicon ARM64: runtime/archives/node-v24.23.0-darwin-arm64.tar.gz
