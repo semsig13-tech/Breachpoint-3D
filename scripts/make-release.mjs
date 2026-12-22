@@ -47,7 +47,9 @@ ENGLISH
 -------
 
 No game dependencies or package installation are required. The folder contains
-the game and a portable Node.js runtime for hosting LAN matches.
+the game and launchers that download a portable Node.js runtime into runtime/ on
+first LAN start. No system-wide installation is performed; internet is needed
+only for that one-time download.
 
 PLAY OFFLINE
   Open index.html in a modern browser. No server or internet connection is
@@ -80,8 +82,8 @@ HOST MATCH SETTINGS
 NETWORK REQUIREMENTS
   - All players must be on the same reachable network.
   - Allow the server through the OS firewall (TCP port 27015).
-  - Portable Node.js is included in this release. No npm packages or system-wide
-    Node.js installation are required to launch the server.
+  - If runtime/ is empty, the launcher downloads a portable Node.js binary there on
+    first start. No npm packages or system-wide Node.js installation are required.
   - Keep the host computer and server running for the whole match.
   - Stop the server with Ctrl+C in its console.
   - To use another port, edit PORT in the launcher scripts consistently.
@@ -146,8 +148,8 @@ CONTENTS
 УСЛОВИЯ СЕТЕВОЙ ИГРЫ
   - Все игроки должны иметь сетевую доступность до компьютера-хоста.
   - Разрешите серверу работу в брандмауэре (TCP-порт 27015).
-  - Переносимая среда Node.js включена в релиз. Не нужны npm-пакеты или системная
-    установка Node.js для запуска сервера.
+  - Если runtime/ пуста, при первом запуске переносимый Node.js автоматически
+    загрузится в эту папку. npm-пакеты и системная установка Node.js не нужны.
   - Компьютер-хост и окно сервера должны оставаться включёнными до конца матча.
   - Для остановки сервера нажмите Ctrl+C в его окне.
   - Для смены порта измените PORT в файлах запуска согласованно.
