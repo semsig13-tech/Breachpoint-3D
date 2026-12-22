@@ -3,32 +3,27 @@ chcp 65001 >nul
 title Breachpoint LAN server
 cd /d "%~dp0"
 set PORT=27015
-set "NODE=runtime\win-x64\node.exe"
-set "URL=https://nodejs.org/dist/v20.20.2/win-x64/node.exe"
-if exist "%NODE%" goto run
-echo.
-echo  First start: downloading portable Node.js (about 70 MB) into this folder.
-echo  It happens only once, nothing is installed in Windows.
-echo.
-if not exist "runtime\win-x64" mkdir "runtime\win-x64"
-curl.exe -fL -o "%NODE%.part" "%URL%"
-if errorlevel 1 powershell -NoProfile -Command "(New-Object Net.WebClient).DownloadFile('%URL%', '%CD%\%NODE%.part')"
-if errorlevel 1 goto failed
-move /y "%NODE%.part" "%NODE%" >nul
-if exist "%NODE%" goto run
-:failed
-if exist "%NODE%.part" del "%NODE%.part"
-echo.
-echo  Download failed. Connect this computer to the internet and start this file again.
-pause
-exit /b 1
-:run
-echo.
-echo  BREACHPOINT LAN SERVER  (port %PORT%)
-echo  Keep this window open while others play. Ctrl+C stops the server.
-echo.
-start "" cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:%PORT%/"
-"%NODE%" "server\breachpoint-server.mjs" --port %PORT%
-echo.
+set NODE_VERSION=v24.23.0
+set ARCH=win-x64
+if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set ARCH=win-arm64
+set NODE=runtime\%ARCH%\node.exe
+if not exist "%NODE%" (
+  if not exist "runtime\%ARCH%" mkdir "runtime\%ARCH%"
+  if exist "runtime\archives\node-%NODE_VERSION%-%ARCH%.zip" (
+    tar -xf "runtime\archives\node-%NODE_VERSION%-%ARCH%.zip" -C "runtime\%ARCH%" --strip-components=1 "node-%NODE_VERSION%-%ARCH%/node.exe"
+  ) else (
+    echo Downloading portable Node.js for %ARCH% ...
+    curl.exe -fL -o "%NODE%" "https://nodejs.org/dist/%NODE_VERSION%/%ARCH%/node.exe"
+  )
+)
+if not exist "%NODE%" goto failed
+echo BREACHPOINT LAN SERVER (port %PORT%). Keep this window open.
+start "" cmd /c "timeout /t 2 /nobreak >nul ^& start http://localhost:%PORT%/"
+"%NODE%" server\breachpoint-server.mjs --port %PORT%
 echo Server stopped.
 pause
+exit /b 0
+:failed
+echo Could not prepare portable Node.js. Check the runtime archive or internet connection.
+pause
+exit /b 1

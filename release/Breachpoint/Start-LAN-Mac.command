@@ -1,31 +1,52 @@
-#!/bin/bash
-# Breachpoint LAN server for macOS (Intel and Apple Silicon)
+#!/bin/sh
+# Breachpoint LAN server for Linux and macOS
 cd "$(dirname "$0")" || exit 1
 PORT=27015
-case "$(uname -m)" in
-  arm64) OS=darwin-arm64 ;;
-  x86_64) OS=darwin-x64 ;;
-  *) echo "Unsupported Mac"; read -n 1 -s -r -p "Press a key..."; exit 1 ;;
+NODE_VERSION=v24.23.0
+NODE_DIST="https://nodejs.org/dist/$NODE_VERSION"
+OS_NAME="$(uname -s)"
+MACHINE="$(uname -m)"
+case "$OS_NAME" in
+  Linux)
+    case "$MACHINE" in
+      x86_64|amd64) OS=linux-x64 ;;
+      aarch64|arm64) OS=linux-arm64 ;;
+      *) echo "Unsupported Linux architecture: $MACHINE"; exit 1 ;;
+    esac
+    EXT=tar.xz
+    ;;
+  Darwin)
+    case "$MACHINE" in
+      x86_64) OS=darwin-x64 ;;
+      arm64) OS=darwin-arm64 ;;
+      *) echo "Unsupported macOS architecture: $MACHINE"; exit 1 ;;
+    esac
+    EXT=tar.gz
+    ;;
+  *) echo "Unsupported operating system: $OS_NAME"; exit 1 ;;
 esac
-# files from the internet are quarantined by macOS; this lets the bundled Node run
-xattr -dr com.apple.quarantine . 2>/dev/null
-NODE=runtime/$OS/bin/node
+NODE="runtime/$OS/bin/node"
+NAME="node-$NODE_VERSION-$OS"
 if [ ! -s "$NODE" ]; then
-  echo "First start: downloading portable Node.js (about 45 MB) into this folder. It happens only once."
-  NAME=node-v20.20.2-$OS
   mkdir -p "runtime/$OS"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fL -o runtime/node.tgz "https://nodejs.org/dist/v20.20.2/$NAME.tar.gz"
+  ARCHIVE="runtime/archives/$NAME.$EXT"
+  if [ ! -s "$ARCHIVE" ]; then
+    echo "Downloading portable Node.js for $OS (one-time download) ..."
+    if command -v curl >/dev/null 2>&1; then
+      curl -fL --retry 3 -o "$ARCHIVE" "$NODE_DIST/$NAME.$EXT"
+    else
+      wget -O "$ARCHIVE" "$NODE_DIST/$NAME.$EXT"
+    fi || exit 1
   else
-    wget -O runtime/node.tgz "https://nodejs.org/dist/v20.20.2/$NAME.tar.gz"
-  fi && tar -xzf runtime/node.tgz -C "runtime/$OS" --strip-components=1 "$NAME/bin/node"
-  rm -f runtime/node.tgz
-  if [ ! -s "$NODE" ]; then
-    echo "Download failed. Connect this computer to the internet and start this file again."
-    exit 1
+    echo "Using bundled Node.js archive for $OS ..."
   fi
+  tar -xf "$ARCHIVE" -C "runtime/$OS" --strip-components=1 "$NAME/bin/node" || exit 1
 fi
-chmod +x "$NODE" 2>/dev/null
-echo "BREACHPOINT LAN SERVER (port $PORT). Keep this window open. Ctrl+C stops the server."
-( sleep 2; open "http://localhost:$PORT/" ) &
+chmod +x "$NODE" 2>/dev/null || true
+if [ "$OS_NAME" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then
+  xattr -dr com.apple.quarantine "runtime/$OS" 2>/dev/null || true
+fi
+echo "BREACHPOINT LAN SERVER (port $PORT). Keep this window open. Ctrl+C stops it."
+if [ "$OS_NAME" = "Darwin" ]; then ( sleep 2; open "http://localhost:$PORT/" ) &
+else ( sleep 2; command -v xdg-open >/dev/null 2>&1 && xdg-open "http://localhost:$PORT/" >/dev/null 2>&1 ) & fi
 exec "$NODE" server/breachpoint-server.mjs --port "$PORT"
