@@ -39,6 +39,9 @@ jobs:
       - name: Type check
         run: npx tsc --noEmit
 
+      - name: Validate server and release scripts
+        run: node --check server/breachpoint-server.mjs && node --check scripts/make-release.mjs
+
       - name: Build browser game
         run: npm run build
 
