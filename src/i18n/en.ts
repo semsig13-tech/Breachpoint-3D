@@ -324,6 +324,7 @@ export const en = {
   "net.err.hostTaken": "This server already has a host.",
   "net.err.hostNotLocal": "Only the computer running the server can host.",
   "net.err.full": "The server is full.",
+  "net.err.teamsFull": "Both teams are full. Please try again later.",
   "net.err.hostLeft": "The host left the game.",
   "net.err.closed": "Connection to the server was lost.",
   "net.err.version": "The server and the game are different versions.",
